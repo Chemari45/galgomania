@@ -1,0 +1,85 @@
+'use strict';
+const VERSION = 1;
+let datos = null, verTodas = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Las horas de la fuente son del Reino Unido; en España es una hora más.
+function horaEspana(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  return String((h + 1) % 24).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+}
+function minutosEspana(hhmm) {
+  const [h, m] = horaEspana(hhmm).split(':').map(Number);
+  return h * 60 + m;
+}
+
+function tarjeta(c, ahoraMin) {
+  const pasada = minutosEspana(c.hora) < ahoraMin - 2;
+  const reco = c.galgos.find(g => g.nombre === c.recomendado);
+  const motivos = reco && reco.motivos.length ? reco.motivos.join('; ') : 'es el de mejor forma reciente de los seis';
+  const galgos = c.galgos.map(g => `
+    <div class="galgo${g.nombre === c.recomendado ? ' elegido' : ''}">
+      <div class="cajon c${g.cajon}">${g.cajon}</div>
+      <div class="g-info">
+        <div class="g-nombre">${esc(g.nombre)}${g.nombre === c.recomendado ? ' ⭐' : ''}</div>
+        <div class="g-detalle">Forma: ${esc(g.forma || '—')}${g.entrenador ? ' · Entrenador: ' + esc(g.entrenador) : ''}${g.cuota ? ' · Cuota pronóstico: ' + g.cuota : ''}${g.mejorTiempoAqui ? ' · Mejor tiempo aquí: ' + g.mejorTiempoAqui + 's' : ''}</div>
+        <div class="barra"><i style="width:${g.probabilidad}%"></i></div>
+        <details><summary>Ver historial</summary>
+          <table class="tabla"><tr><th>Fecha</th><th>Pista</th><th>Dist.</th><th>Cajón</th><th>Pos.</th><th>Tiempo</th></tr>
+          ${g.ultimas.map(u => `<tr><td>${esc(u.fecha)}</td><td>${esc(u.pista)}</td><td>${esc(u.distancia)}m</td><td>${u.cajon}</td><td>${u.posicion}º</td><td>${esc(u.tiempo)}</td></tr>`).join('')}
+          </table></details>
+      </div>
+      <div class="g-pct">${g.probabilidad} %</div>
+    </div>`).join('');
+  return `<section class="card${pasada ? ' pasada' : ''}">
+    <div class="carrera-cab"><h3>${esc(c.pista)}</h3><span class="hora">${horaEspana(c.hora)}</span></div>
+    <p class="meta">Categoría ${esc(c.categoria)} · ${esc(c.distancia)} metros · ${c.galgos.length} galgos${pasada ? ' · ya corrida o a punto de salir' : ''}</p>
+    <div class="reco">⭐ Apuesta a ganador: <strong>cajón ${reco ? reco.cajon : ''} · ${esc(c.recomendado)}</strong><br>
+    Por qué: ${esc(motivos)}. Segundo en la lista: ${esc(c.segundo || '—')}.</div>
+    ${galgos}
+  </section>`;
+}
+
+function pintar() {
+  if (!datos) return;
+  const ahora = new Date();
+  const ahoraMin = ahora.getHours() * 60 + ahora.getMinutes();
+  const lista = datos.carreras.filter(c => verTodas || (minutosEspana(c.hora) >= ahoraMin - 2 && minutosEspana(c.hora) <= ahoraMin + 180));
+  $('titulo-dia').textContent = 'Carreras del ' + datos.fecha.split('-').reverse().join('/');
+  $('actualizado').textContent = new Date(datos.actualizado).toLocaleString('es-ES');
+  $('fuente').textContent = `Datos reales de ${datos.fuente}. Hoy hay ${datos.totalDia} carreras en total; aquí van ${datos.carreras.length} por correr, ordenadas por hora de España. Actualizado: ${new Date(datos.actualizado).toLocaleString('es-ES')}.`;
+  $('carreras').innerHTML = lista.length
+    ? lista.map(c => tarjeta(c, ahoraMin)).join('')
+    : '<div class="card"><p>Ya no quedan carreras hoy en la lista. Pulsa «Todas las de hoy» para ver las últimas, o vuelve mañana: la app se actualiza sola cada día.</p></div>';
+}
+
+async function cargar() {
+  try {
+    const r = await fetch('data/carreras.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    datos = await r.json();
+    pintar();
+  } catch (e) {
+    $('carreras').innerHTML = '<div class="card"><p>No se han podido cargar las carreras. Comprueba tu conexión y pulsa 🔄 Actualizar.</p></div>';
+  }
+}
+
+$('f-proximas').onclick = () => { verTodas = false; $('f-proximas').classList.add('on'); $('f-todas').classList.remove('on'); pintar(); };
+$('f-todas').onclick = () => { verTodas = true; $('f-todas').classList.add('on'); $('f-proximas').classList.remove('on'); pintar(); };
+$('update-btn').onclick = async () => {
+  $('update-btn').textContent = '🔄 Actualizando…';
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.update();
+    }
+    await cargar();
+setInterval(cargar, 5 * 60 * 1000); // relee los datos sola cada 5 minutos
+  } finally { $('update-btn').textContent = '🔄 Actualizar · v' + VERSION; }
+};
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=' + VERSION);
+cargar();
+setInterval(cargar, 5 * 60 * 1000); // relee los datos sola cada 5 minutos

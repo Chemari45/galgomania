@@ -1,0 +1,38 @@
+:root{--fondo:#17191f;--panel:#23262e;--panel2:#2c303a;--tinta:#f2f3f5;--suave:#b9bec9;--linea:#454b59;--oro:#f5c542;--verde:#35c759;--rojo:#ff5a52}
+*{box-sizing:border-box}
+body{margin:0;overflow-x:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tinta);background:linear-gradient(160deg,#3a3f4a,#14161b 45%,#262a33);min-height:100vh}
+header{padding:14px;background:linear-gradient(180deg,#2e323c,#17191f);border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:10}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:1.45em}
+.sub{margin:6px 0 0;color:var(--suave)}
+.update{white-space:nowrap;border:0;border-radius:999px;padding:6px 11px;font-weight:800;background:#ffffff22;color:#b7f0c4;cursor:pointer;font:inherit}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--linea);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 4px 14px #0008}
+.aviso{border-color:var(--oro)}
+h2{margin-top:0}
+.hint{color:var(--suave);font-size:.94em;line-height:1.5}
+.centro{text-align:center}
+.filtros{display:flex;gap:8px;margin-top:10px}
+.filtro{flex:1;border:2px solid #ffffff66;background:transparent;color:#fff;border-radius:999px;padding:9px;font-weight:800;cursor:pointer;font:inherit}
+.filtro.on{background:var(--oro);color:#17191f;border-color:var(--oro)}
+.carrera-cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.carrera-cab h3{margin:0;font-size:1.15em}
+.hora{color:var(--oro);font-weight:900;font-size:1.1em}
+.meta{color:var(--suave);font-size:.9em;margin:4px 0 10px}
+.reco{background:#3a3312;border:1.5px solid var(--oro);border-radius:12px;padding:11px 13px;margin-bottom:10px;line-height:1.5}
+.reco strong{color:var(--oro)}
+.galgo{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--linea);padding:10px 6px;border-radius:8px}
+.galgo.elegido{background:#ffffff14;box-shadow:inset 0 0 0 1.5px var(--oro)}
+.cajon{flex:0 0 34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.05em;color:#fff}
+.c1{background:#d92b2b}.c2{background:#2456c8}.c3{background:#e8e8e8;color:#111}.c4{background:#111;border:1px solid #666}.c5{background:#e67e22}.c6{background:repeating-linear-gradient(45deg,#111 0 6px,#eee 6px 12px);color:#111;text-shadow:0 0 3px #fff}
+.g-info{flex:1;min-width:0}
+.g-nombre{font-weight:800}
+.g-detalle{color:var(--suave);font-size:.88em;line-height:1.45}
+.barra{height:6px;background:#333947;border-radius:99px;margin-top:6px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--oro)}
+.g-pct{font-weight:900;color:var(--oro);white-space:nowrap}
+details summary{color:var(--suave);cursor:pointer;margin-top:6px;font-size:.88em}
+.tabla{width:100%;border-collapse:collapse;margin-top:6px;font-size:.85em}
+.tabla td,.tabla th{border-top:1px solid var(--linea);padding:5px 4px;text-align:left;color:var(--suave)}
+.bet365{display:block;text-align:center;background:var(--verde);color:#fff;text-decoration:none;border-radius:14px;padding:16px 10px;font-weight:900;font-size:1.1em;margin:16px 0 6px}
+.pasada{opacity:.55}
