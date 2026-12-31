@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = 1;
+const VERSION = 3;
 let datos = null, verTodas = false;
 
 const $ = id => document.getElementById(id);
@@ -44,9 +44,21 @@ function tarjeta(c, ahoraMin) {
 
 function pintar() {
   if (!datos) return;
-  const ahora = new Date();
-  const ahoraMin = ahora.getHours() * 60 + ahora.getMinutes();
-  const lista = datos.carreras.filter(c => verTodas || (minutosEspana(c.hora) >= ahoraMin - 2 && minutosEspana(c.hora) <= ahoraMin + 180));
+  // «Ahora» siempre en hora de España, igual que las horas de las carreras
+  // (minutosEspana), no en la zona horaria que tenga el móvil.
+  const partes = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+  const ahoraMin = Number(partes.find(p => p.type === 'hour').value) % 24 * 60 + Number(partes.find(p => p.type === 'minute').value);
+  const futuras = datos.carreras.filter(c => minutosEspana(c.hora) >= ahoraMin - 2);
+  let lista;
+  if (verTodas) {
+    lista = datos.carreras;
+  } else {
+    lista = futuras.filter(c => minutosEspana(c.hora) <= ahoraMin + 180);
+    // Antes de que empiece la jornada (o en un hueco de más de 3 horas) la
+    // ventana de 3 horas queda vacía aunque hoy haya carreras: en ese caso
+    // se enseñan las 12 siguientes en vez de decir que ya no quedan.
+    if (!lista.length) lista = futuras.slice(0, 12);
+  }
   $('titulo-dia').textContent = 'Carreras del ' + datos.fecha.split('-').reverse().join('/');
   $('carreras').innerHTML = lista.length
     ? lista.map(c => tarjeta(c, ahoraMin)).join('')
