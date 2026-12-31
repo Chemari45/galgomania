@@ -1,10 +1,16 @@
 name: Actualizar carreras
 on:
   schedule:
-    - cron: '*/20 9-22 * * *'  # cada 20 min en horario de carreras (UTC), a la par con bet365
+    # Cada 20 min (UTC). Empieza a las 6 UTC (7 en España) para que a primera
+    # hora la app ya traiga las carreras de hoy y no las de ayer; antes empezaba
+    # a las 9 UTC (10 en España) y por la mañana se veía el día anterior.
+    - cron: '*/20 6-21 * * *'
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: actualizar-carreras
+  cancel-in-progress: false
 jobs:
   actualizar:
     runs-on: ubuntu-latest
