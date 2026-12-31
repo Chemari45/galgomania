@@ -7,13 +7,13 @@
 <meta name="theme-color" content="#111318">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=2">
 </head>
 <body>
 <header>
   <div class="cab">
     <h1>🐕 Galgomanía</h1>
-    <button id="update-btn" class="update">🔄 Actualizar · v1</button>
+    <button id="update-btn" class="update">🔄 Actualizar · v2</button>
   </div>
   <p class="sub">Carreras de galgos de hoy (Reino Unido e Irlanda), con el galgo recomendado en cada una.</p>
 </header>
@@ -24,11 +24,6 @@
   </div>
   <div class="card">
     <h2 id="titulo-dia">Carreras de hoy</h2>
-    <p class="hint" id="fuente"></p>
-    <p class="hint"><strong>Última actualización de datos:</strong> <span id="actualizado">—</span>. La app relee los datos sola cada 5 minutos y las carreras se refrescan cada 20 minutos en horario de carreras, para ir a la par con las próximas de bet365.</p>
-    <p class="hint"><strong>Cómo leerlo:</strong> cada tarjeta es una carrera, ordenadas por hora (hora de España), empezando por las próximas que puedes apostar, igual que en bet365 van entrando las siguientes conforme se corren. Ojo: bet365 no publica su lista exacta de carreras, así que aquí van las próximas de las pistas principales británicas e irlandesas que bet365 suele ofrecer; comprueba en bet365 que la carrera está antes de apostar.
-    El galgo en amarillo es el recomendado a ganador. Debajo de cada galgo va su forma: los números son sus últimas posiciones
-    (1 = ganó). Toca «Ver historial» para ver sus últimas carreras. Puedes apostar desde 0,50 € en bet365; tú decides el importe.</p>
     <div class="filtros">
       <button id="f-proximas" class="filtro on">Próximas apostables</button>
       <button id="f-todas" class="filtro">Todas las de hoy</button>
@@ -38,6 +33,6 @@
   <a class="bet365" href="https://www.bet365.es" target="_blank" rel="noopener noreferrer">Apostar en bet365</a>
   <p class="hint centro">En bet365: Deportes → Galgos → elige la pista y la hora de la carrera → toca la cuota del galgo recomendado → escribe el importe → confirmar.</p>
 </main>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

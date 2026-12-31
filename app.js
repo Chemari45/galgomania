@@ -48,8 +48,6 @@ function pintar() {
   const ahoraMin = ahora.getHours() * 60 + ahora.getMinutes();
   const lista = datos.carreras.filter(c => verTodas || (minutosEspana(c.hora) >= ahoraMin - 2 && minutosEspana(c.hora) <= ahoraMin + 180));
   $('titulo-dia').textContent = 'Carreras del ' + datos.fecha.split('-').reverse().join('/');
-  $('actualizado').textContent = new Date(datos.actualizado).toLocaleString('es-ES');
-  $('fuente').textContent = `Datos reales de ${datos.fuente}. Hoy hay ${datos.totalDia} carreras en total; aquí van ${datos.carreras.length} por correr, ordenadas por hora de España. Actualizado: ${new Date(datos.actualizado).toLocaleString('es-ES')}.`;
   $('carreras').innerHTML = lista.length
     ? lista.map(c => tarjeta(c, ahoraMin)).join('')
     : '<div class="card"><p>Ya no quedan carreras hoy en la lista. Pulsa «Todas las de hoy» para ver las últimas, o vuelve mañana: la app se actualiza sola cada día.</p></div>';
