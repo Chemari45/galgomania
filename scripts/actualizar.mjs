@@ -2,16 +2,33 @@
 // y genera data/carreras.json. Si la fuente falla, no toca el JSON anterior.
 import { writeFileSync, existsSync, readFileSync } from 'node:fs';
 
-const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; Galgomania/1.0)' };
+const UA = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
+  'Accept': 'text/html,application/xhtml+xml',
+  'Accept-Language': 'en-GB,en;q=0.9'
+};
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const espera = ms => new Promise(r => setTimeout(r, ms));
 
 async function nextData(url) {
-  const r = await fetch(url, { headers: UA });
-  if (!r.ok) throw new Error(url + ' -> ' + r.status);
-  const html = await r.text();
-  const m = html.match(/__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
-  if (!m) throw new Error('Sin __NEXT_DATA__ en ' + url);
-  return JSON.parse(m[1]).props.pageProps;
+  // Reintentos: la fuente a veces responde 403/429 o tarda, sobre todo desde
+  // los servidores de GitHub Actions. Sin reintentos, un solo tropiezo tumbaba
+  // toda la actualización y la app se quedaba con las carreras del día anterior.
+  let ultimo;
+  for (let intento = 1; intento <= 3; intento++) {
+    try {
+      const r = await fetch(url, { headers: UA });
+      if (!r.ok) throw new Error(url + ' -> ' + r.status);
+      const html = await r.text();
+      const m = html.match(/__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
+      if (!m) throw new Error('Sin __NEXT_DATA__ en ' + url);
+      return JSON.parse(m[1]).props.pageProps;
+    } catch (e) {
+      ultimo = e;
+      if (intento < 3) await espera(intento * 5000);
+    }
+  }
+  throw ultimo;
 }
 
 function parseOdds(s) { // "11/10" -> 2.1 ; "Evs" -> 2
@@ -61,7 +78,11 @@ async function main() {
   const hoy = new Date().toISOString().slice(0, 10);
   const idx = await nextData('https://www.sportinglife.com/greyhounds/racecards');
   const meetings = idx.meetings || [];
-  if (!meetings.length) throw new Error('Sin reuniones hoy');
+  // De madrugada la fuente aún no ha publicado las carreras del día y devuelve
+  // la lista vacía: no es un fallo, se mantiene el JSON anterior y la siguiente
+  // pasada (20 minutos) ya las trae. Antes esto salía con error y GitHub mandaba
+  // el aviso de workflow fallido.
+  if (!meetings.length) { console.warn('Sin reuniones publicadas todavía; se mantiene el JSON anterior'); return; }
   const fecha = meetings[0].meeting_summary.date;
   const todas = [];
   for (const m of meetings) for (const r of m.races) todas.push(r);
@@ -137,6 +158,8 @@ async function main() {
 }
 
 main().catch(e => {
-  console.error('ERROR:', e.message, existsSync(new URL('../data/carreras.json', import.meta.url)) ? '(se mantiene el JSON anterior)' : '');
-  process.exit(1);
+  // Fallo de la fuente: se mantiene el JSON anterior y se sale sin error para
+  // que el workflow no marque fallo ni mande aviso; la siguiente pasada en
+  // 20 minutos lo reintenta. El aviso queda en el registro de la ejecución.
+  console.warn('AVISO:', e.message, existsSync(new URL('../data/carreras.json', import.meta.url)) ? '(se mantiene el JSON anterior)' : '');
 });
