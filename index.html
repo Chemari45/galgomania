@@ -7,13 +7,13 @@
 <meta name="theme-color" content="#111318">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <header>
   <div class="cab">
     <h1>🐕 Galgomanía</h1>
-    <button id="update-btn" class="update">🔄 Actualizar · v3</button>
+    <button id="update-btn" class="update">🔄 Actualizar · v4</button>
   </div>
   <p class="sub">Carreras de galgos de hoy (Reino Unido e Irlanda), con el galgo recomendado en cada una.</p>
 </header>
@@ -32,7 +32,10 @@
   <div id="carreras"><p class="hint centro">Cargando carreras…</p></div>
   <a class="bet365" href="https://www.bet365.es" target="_blank" rel="noopener noreferrer">Apostar en bet365</a>
   <p class="hint centro">En bet365: Deportes → Galgos → elige la pista y la hora de la carrera → toca la cuota del galgo recomendado → escribe el importe → confirmar.</p>
+  <div class="card" id="sync-box"></div>
 </main>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
+<script>window.SYNC_CFG={prefix:'galgomania_',file:'galgomania.json',app:'Galgomanía',keys:['filtro'],syncedLabel:'tu filtro de carreras (próximas o todas)',secretLabel:'el token',onApplied:function(){if(window.__galgoRefresh)window.__galgoRefresh()}};</script>
+<script src="sync.js?v=4"></script>
 </body>
 </html>

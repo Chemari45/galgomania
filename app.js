@@ -1,6 +1,19 @@
 'use strict';
-const VERSION = 3;
-let datos = null, verTodas = false;
+const VERSION = 4;
+let datos = null;
+let verTodas = (() => { try { return JSON.parse(localStorage.getItem('galgomania_filtro')) === 'todas'; } catch(e) { return false; } })();
+function guardarFiltro() {
+  localStorage.setItem('galgomania_filtro', JSON.stringify(verTodas ? 'todas' : 'proximas'));
+  if (window.SyncApp) SyncApp.changed();
+}
+function pintarFiltro() {
+  $('f-proximas').classList.toggle('on', !verTodas);
+  $('f-todas').classList.toggle('on', verTodas);
+}
+window.__galgoRefresh = () => {
+  try { verTodas = JSON.parse(localStorage.getItem('galgomania_filtro')) === 'todas'; } catch(e) { verTodas = false; }
+  pintarFiltro(); pintar();
+};
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -76,8 +89,8 @@ async function cargar() {
   }
 }
 
-$('f-proximas').onclick = () => { verTodas = false; $('f-proximas').classList.add('on'); $('f-todas').classList.remove('on'); pintar(); };
-$('f-todas').onclick = () => { verTodas = true; $('f-todas').classList.add('on'); $('f-proximas').classList.remove('on'); pintar(); };
+$('f-proximas').onclick = () => { verTodas = false; guardarFiltro(); pintarFiltro(); pintar(); };
+$('f-todas').onclick = () => { verTodas = true; guardarFiltro(); pintarFiltro(); pintar(); };
 $('update-btn').onclick = async () => {
   $('update-btn').textContent = '🔄 Actualizando…';
   try {
@@ -91,5 +104,6 @@ setInterval(cargar, 5 * 60 * 1000); // relee los datos sola cada 5 minutos
 };
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=' + VERSION);
+pintarFiltro();
 cargar();
 setInterval(cargar, 5 * 60 * 1000); // relee los datos sola cada 5 minutos

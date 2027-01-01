@@ -36,3 +36,11 @@ details summary{color:var(--suave);cursor:pointer;margin-top:6px;font-size:.88em
 .tabla td,.tabla th{border-top:1px solid var(--linea);padding:5px 4px;text-align:left;color:var(--suave)}
 .bet365{display:block;text-align:center;background:var(--verde);color:#fff;text-decoration:none;border-radius:14px;padding:16px 10px;font-weight:900;font-size:1.1em;margin:16px 0 6px}
 .pasada{opacity:.55}
+
+/* Sincronización */
+#sync-box label{display:block;margin:10px 0;font-weight:700}
+#sync-box input{width:100%;box-sizing:border-box;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--linea);background:#14161b;color:#fff;font:inherit}
+#sync-box .sync-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#sync-box .btn{border:1.5px solid #ffffff55;background:#ffffff14;color:#fff;border-radius:12px;padding:11px 14px;font-weight:800;cursor:pointer;font:inherit}
+#sync-box .btn.primary{background:var(--oro);color:#17191f;border-color:var(--oro)}
+#sync-box .syncsteps{margin:10px 0;padding-left:22px;line-height:1.55}
